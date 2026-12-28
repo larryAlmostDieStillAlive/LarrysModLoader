@@ -12,7 +12,7 @@ try {
     Copy-Item $dll, install\install.bat, install\install.ps1, install\uninstall.bat, install\uninstall.ps1, LICENSE, NOTICE $stage
     $readme = [IO.File]::ReadAllText((Resolve-Path README.md))
     $readme = [regex]::Replace($readme, '(?ms)^## Building\r?\n.*?(?=^## )', '')
-    [IO.File]::WriteAllText((Join-Path $stage 'README.txt'), $readme)
+    [IO.File]::WriteAllText((Join-Path (Resolve-Path $stage) 'README.txt'), $readme)
     Rename-Item (Join-Path $stage 'LICENSE') 'LICENSE.txt'
     Rename-Item (Join-Path $stage 'NOTICE') 'NOTICE.txt'
     $forbidden = 'claude|anthropic|\bAI\b|odd/|engram|D:\\Mods'
@@ -20,6 +20,7 @@ try {
     if ($hits) { $hits | % { Write-Host "$($_.Filename):$($_.LineNumber): $($_.Line)" }; throw 'Development notes found in the package' }
     $zip = "dist\LarrysModLoader-v$Version.zip"
     Remove-Item $zip -ErrorAction SilentlyContinue
-    Compress-Archive -Path "$stage\*" -DestinationPath $zip
+    # One top folder, so extracting next to other mods' zips never mixes their files.
+    Compress-Archive -Path $stage -DestinationPath $zip
     Write-Host "Packed $zip"
 } finally { Pop-Location }
